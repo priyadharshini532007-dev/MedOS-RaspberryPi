@@ -11,7 +11,7 @@ from typing import Any, Dict, List, Optional
 
 from flask import Blueprint, Response, jsonify, request, session, stream_with_context
 
-from . import config, db, ml_triage, sysmon, triage
+from . import config, db, ml_triage, vitals_model, sysmon, triage
 from .events import bus, log, recent
 from .llm import LLMError, ai_worker, llm, local_ipv4
 from .scheduler import SchedulerError, scheduler
@@ -370,6 +370,7 @@ def triage_preview():
         res["ml"] = pred
         res["ml_upgrade"] = ml_triage.upgrade(res["level"], pred, text, scheduler.conditions())
         res["ml_condition"] = ml_triage.confident_condition(pred, text, scheduler.conditions())
+        res["vitals_model"] = vitals_model.assess(b.get("age"), b.get("vitals") or {})
     return jsonify(res)
 
 

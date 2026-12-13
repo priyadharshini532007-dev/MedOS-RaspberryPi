@@ -19,7 +19,7 @@ import threading
 import time
 from typing import Any, Callable, Dict, List, Optional
 
-from . import db, ml_triage, triage
+from . import db, ml_triage, vitals_model, triage
 from .events import bus, log
 
 PREEMPT_FLOOR = 1450.0     # pre-empted patients resume before every non-critical case
@@ -221,6 +221,11 @@ class Scheduler:
         if ml_cond and level_source != "manual" and primary == "Unclassified complaint":
             primary, department = ml_cond, ml_pred["department"]
             reasons = reasons + ["ML model understood the complaint as %s" % ml_cond]
+        # Vital-sign model trained on real emergency visits: a note for staff, never a priority change.
+        vit = vitals_model.assess(age, vitals) if db.get_setting("ml_triage") else None
+        if vit and vit["review"] and level in ("medium", "low") and level_source != "manual":
+            reasons = reasons + ["Please check: vital signs resemble urgent emergency visits (%d%% estimate)"
+                                 % round(vit["probability"] * 100)]
         t = arrived_at or time.time()
         with self.lock:
             seq = (db.scalar("SELECT COUNT(*) FROM patients WHERE day=?", (db.today(),)) or 0) + 1

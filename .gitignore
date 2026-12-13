@@ -7,3 +7,4 @@ data/.secret
 data/certs/
 data/vosk-model/
 data/whisper/
+ml/data/nhamcs/

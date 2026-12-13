@@ -74,6 +74,20 @@ How a row is made:
 
 The condition it understood also sets the **department** when you book, and explains a Tamil complaint in English when the internet translation is unavailable or wrong. You can switch the model off in *Admin → AI assistant → Machine-learning priority model*.
 
+## Real-data model: urgency from vital signs
+
+A second, separate model (`medos/vitals_model.py`) is trained on **221,907 real emergency-department
+visits** from the US CDC's NHAMCS public-use files (2009-2019) and tested on 2021-2022. It reads age,
+temperature, pulse, SpO2, blood pressure and pain, not words, and only adds a "please check" note.
+It catches 36.9% of urgent visits while flagging 19.9%, against 25.4% for the vital-sign rules while
+flagging 16.4% (AUROC 0.675). Full results and limits: `reports/vitals_metrics.md`.
+
+```bash
+python ml/train_vitals.py        # downloads about 56 MB on first run
+```
+
+The text model above is still trained only on synthetic data.
+
 ## Reproduce
 
 ```bash
